@@ -4,8 +4,7 @@
 var incomeList = [];
 var expensesList = [];
 
-// when user enters income
-onEvent("incomeInput", "change", function() {
+function handleIncome() {
   var incomeInput = getNumber("incomeInput");
   
   // check if input is a number and positive
@@ -14,18 +13,18 @@ onEvent("incomeInput", "change", function() {
     return;
   }
 
-  // adds the new income to the list
+  // adds the new income to the list and clears input box
   appendItem(incomeList, incomeInput);
+  setText("incomeInput", "");
 
   // updates the income display box
   setProperty("incomeDisplay", "text", "+$" + incomeList.join("\n+$"));
 
   // updates final budget
   updateFinalBudget(incomeList, expensesList);
-});
+}
 
-// when user enters expenses
-onEvent("expensesInput", "change", function() {
+function handleExpenses() {
   var expensesInput = getNumber("expensesInput");
 
   // checks if input is a number and positive
@@ -34,16 +33,30 @@ onEvent("expensesInput", "change", function() {
     return;
   }
 
-  // adds the new expense to the list
+  // adds the new expense to the list and clears input box
   appendItem(expensesList, expensesInput);
+  setText("expensesInput", "");
 
   // updates the expenses display box
   setProperty("expensesDisplay", "text", "-$" + expensesList.join("\n-$"));
 
   // updates final budget
   updateFinalBudget(incomeList, expensesList);
+}
+
+// triggers when user presses Enter inside the income box
+onEvent("incomeInput", "keydown", function(event) {
+  if (event.key === "Enter") {
+    handleIncome();
+  }
 });
 
+// triggers when user presses Enter inside the expenses box
+onEvent("expensesInput", "keydown", function(event) {
+  if (event.key === "Enter") {
+    handleExpenses();
+  }
+});
 
 function updateFinalBudget(incomeArray, expensesArray) {
   var totalIncome = 0;
@@ -55,7 +68,6 @@ function updateFinalBudget(incomeArray, expensesArray) {
   for (var j = 0; j < expensesArray.length; j++) {
     totalExpenses += expensesArray[j];
   }
-
 
   var total = totalIncome - totalExpenses;
   if (total < 0) {
