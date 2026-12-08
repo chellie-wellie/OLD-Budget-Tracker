@@ -1,80 +1,83 @@
-// AP CSP Create PT - Personal Finance Tracker
+// AP CSP Create PT - Personal Finance Tracker (Standalone Browser Version)
 
 var incomeList = [];
 var expensesList = [];
 
+function updateElementText(id, text) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if ("value" in el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT")) {
+    el.value = text;
+  } else {
+    el.textContent = text;
+  }
+}
+
 function handleIncome() {
-  var incomeInput = Number(document.getElementById("incomeInput").value);
-  
+  var incEl = document.getElementById("incomeInput");
+  var incomeInput = Number(incEl.value);
+
   if (isNaN(incomeInput) || incomeInput <= 0) {
-    setText("output", "Please enter a valid positive number for income.");
+    updateElementText("output", "Please enter a valid positive number for income.");
     return;
   }
 
   incomeList.push(incomeInput);
-  document.getElementById("incomeInput").value = "";
+  incEl.value = "";
 
-  setProperty("incomeDisplay", "text", "+$" + incomeList.join("\n+$"));
-  updateFinalBudget(incomeList, expensesList);
+  updateElementText("incomeDisplay", "+$" + incomeList.join("\n+$"));
+  updateFinalBudget();
 }
 
 function handleExpenses() {
-  var expensesInput = Number(document.getElementById("expensesInput").value);
+  var expEl = document.getElementById("expensesInput");
+  var expensesInput = Number(expEl.value);
 
   if (isNaN(expensesInput) || expensesInput <= 0) {
-    setText("output", "Please enter a valid positive number for expenses.");
+    updateElementText("output", "Please enter a valid positive number for expenses.");
     return;
   }
 
   expensesList.push(expensesInput);
-  document.getElementById("expensesInput").value = "";
+  expEl.value = "";
 
-  setProperty("expensesDisplay", "text", "-$" + expensesList.join("\n-$"));
-  updateFinalBudget(incomeList, expensesList);
+  updateElementText("expensesDisplay", "-$" + expensesList.join("\n-$"));
+  updateFinalBudget();
 }
 
-function updateFinalBudget(incomeArray, expensesArray) {
+function updateFinalBudget() {
   var totalIncome = 0;
   var totalExpenses = 0;
 
-  for (var i = 0; i < incomeArray.length; i++) {
-    totalIncome += incomeArray[i];
+  for (var i = 0; i < incomeList.length; i++) {
+    totalIncome += incomeList[i];
   }
 
-  for (var j = 0; j < expensesArray.length; j++) {
-    totalExpenses += expensesArray[j];
+  for (var j = 0; j < expensesList.length; j++) {
+    totalExpenses += expensesList[j];
   }
 
   var total = totalIncome - totalExpenses;
+  var iconEl = document.getElementById("moneyIcon");
+
   if (total < 0) {
-    setText("output", "You have 0 dollars left.\nYour balance is -$" + Math.abs(total) + ".");
-    setProperty("moneyIcon", "icon-color", "#982420");
+    updateElementText("output", "You have 0 dollars left.\nYour balance is -$" + Math.abs(total) + ".");
+    if (iconEl) iconEl.style.color = "#982420";
   } else {
-    setText("output", "You have $" + total + ".");
-    setProperty("moneyIcon", "icon-color", "#209864");
+    updateElementText("output", "You have $" + total + ".");
+    if (iconEl) iconEl.style.color = "#209864";
   }
 }
 
-// Attach standard browser listeners once the page finishes loading
-window.addEventListener("DOMContentLoaded", function() {
-  var incBox = document.getElementById("incomeInput");
-  var expBox = document.getElementById("expensesInput");
-
-  if (incBox) {
-    incBox.addEventListener("keydown", function(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleIncome();
-      }
-    });
-  }
-
-  if (expBox) {
-    expBox.addEventListener("keydown", function(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleExpenses();
-      }
-    });
+// Listen directly for Enter key inside either input box
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    if (document.activeElement && document.activeElement.id === "incomeInput") {
+      e.preventDefault();
+      handleIncome();
+    } else if (document.activeElement && document.activeElement.id === "expensesInput") {
+      e.preventDefault();
+      handleExpenses();
+    }
   }
 });
