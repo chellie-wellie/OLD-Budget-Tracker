@@ -46,14 +46,14 @@ function handleExpenses() {
 
 // triggers when user presses Enter inside the income box
 onEvent("incomeInput", "keydown", function(event) {
-  if (event.key === "Enter") {
+  if (event.key === 13) {
     handleIncome();
   }
 });
 
 // triggers when user presses Enter inside the expenses box
 onEvent("expensesInput", "keydown", function(event) {
-  if (event.key === "Enter") {
+  if (event.key === 13) {
     handleExpenses();
   }
 });
